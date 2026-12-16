@@ -1,0 +1,11 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Structured Psychological Interview Documentation.}
+Recent clinical NLP systems standardize psychotherapy and psychiatric interview summaries using fixed-section templates. iCARE/iHOPE~\cite{adhikary2025icare} defines 17 structured sections across 174 speaker-diarized psychotherapy sessions. MentalCLOUDS~\cite{mentalclouds2024} organizes counseling summaries into three clinical themes, and G{\"u}legen \etal~\cite{gulegen2026psychiatric} evaluate AI-generated psychiatric intake reports against raw interview audio using a 12-domain coding manual. While these works establish structured reporting schemas and audio-based human scoring, they do not evaluate automated cross-modal auditing or coupled recommendation revision.
+
+\paragraph{Clinical Fact Checking and Perturbation Benchmarks.}
+MEDEC~\cite{benabacha2025medec} introduces sentence-level medical error detection and correction in clinical narratives without raw consultation audio. OmissionBench~\cite{fox2026omissionbench} constructs 500 paired clinical notes to detect omissions and factual distortions against verified transcripts. Dahlberg \etal~\cite{dahlberg2026multilingual} study metric sensitivity to controlled clinical summary perturbations, and Latif \etal~\cite{latif2026robustness} inject negation flips and homophone errors into upstream transcripts for SOAP note generation. Unlike these text-only or generation-only evaluations, our work audits a fixed draft under raw audio vs.\ noisy ASR conflicts and tracks premise-linked recommendation updates.
+
+\paragraph{Multimodal Audio-LLMs and Modality Anchoring.}
+End-to-end Audio-LLMs such as Qwen2.5-Omni~\cite{xu2025qwen25omni} enable joint reasoning over speech waveforms and text. However, when presented with conflicting textual and acoustic cues, multimodal models often exhibit text-modality anchoring. AA-VCR addresses this directly by decoupling acoustic evidence extraction from textual draft comparison.

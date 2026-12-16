@@ -1,0 +1,90 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_pipeline.pdf}
+    \caption{Comparison between (a) single-pass audit contexts (A, B, C) that suffer from ASR anchoring bias and stale-premise recommendations, and (b) our proposed \textbf{AA-VCR} framework, which decouples blind audio-first verification from premise-linked recommendation propagation.}
+    \label{fig:pipeline}
+\end{figure*}
+
+\subsection{Experimental Setup and Metrics}
+All controlled experiments are conducted on 130 student-grouped instances from \textbf{PsychAudit-CM} spanning 12 balanced interviews (3 per risk tier: \emph{Healthy}, \emph{Mild Alert}, \emph{Key Alert}, \emph{Critical Alert}), comprising 59 $T_{\text{clean}}$ error items, 59 $T_{\text{corrupt}}$ cross-modal conflict items, and 12 unperturbed clean controls. To eliminate backbone confounds, all five systems---\textbf{A} (Draft+ASR), \textbf{B} (Draft+Audio), \textbf{C} (Draft+Audio+ASR), \textbf{AA-VCR} (blind audio summary), and \textbf{AA-VCR-Q} (question-guided blind audio QA)---use \texttt{Qwen2.5-Omni-7B}~\cite{xu2025qwen25omni} (thinker-only greedy decoding) on a single NVIDIA A800-80GB GPU.
+
+We report: (1) Error Detection \textbf{Precision (P)}, \textbf{Recall (R)}, and \textbf{F1}; (2) \textbf{FPR} (False Positive / Over-Editing Rate on clean controls); (3) \textbf{FCR} (Fact Correction Rate, evaluated by a deterministic \texttt{Qwen2.5-7B-Instruct} judge); (4) \textbf{CRRR} (Coupled Recommendation Revision Rate) and \textbf{SPRR} (Stale-Premise Retention Rate $= 1 - \text{CRRR}$); and (5) \textbf{ASR Anchoring Bias ($\Delta_{\text{AAB}}$)}, defined as $\text{FCR}(T_{\text{clean}}) - \text{FCR}(T_{\text{corrupt}})$.
+
+\subsection{Natural ASR Divergence and Draft Risk-Tier Analysis}
+\label{sec:natural_asr}
+Across all 20 real interviews (161.6 min), \texttt{Qwen3-ASR-0.6B} and \texttt{Qwen3-ASR-1.7B} exhibit a \textbf{4.25\%} average character divergence, rising to \textbf{4.75\%} on \emph{Critical Alert} interviews (Table~\ref{tab:natural_asr}). Crucially, these subtle character differences concentrate in high-impact clinical tokens, yielding \textbf{47} keyword divergences across 20 interviews: \textbf{28} \emph{Negation}, \textbf{9} \emph{Temporal}, \textbf{8} \emph{SupportTarget}, and \textbf{2} \emph{CrisisRisk} divergences. Furthermore, natural drafts generated from \texttt{Qwen3-ASR-0.6B} achieve only \textbf{35.0\%} (7/20) exact risk-tier accuracy, under-classifying 4/5 \emph{Critical Alert} and 5/5 \emph{Key Alert} interviews.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Risk Tier} & \textbf{N} & \textbf{Char Diff (\%)} & \textbf{Draft Acc.} & \textbf{KW Div.} \\
+\midrule
+Healthy & 5 & 4.14 & 1/5 & \multirow{4}{*}{\begin{tabular}{@{}c@{}}Neg: 28\\Temp: 9\\Supp: 8\\Crisis: 2\end{tabular}} \\
+Mild Alert & 5 & 4.52 & 5/5 & \\
+Key Alert & 5 & 3.58 & 0/5 & \\
+Critical Alert & 5 & 4.75 & 1/5 & \\
+\midrule
+\textbf{Overall} & \textbf{20} & \textbf{4.25} & \textbf{35.0\%} & \textbf{47} \\
+\bottomrule
+\end{tabular}}
+\caption{Natural ASR divergence (\texttt{Qwen3-ASR-0.6B} vs.\ \texttt{1.7B}) and draft risk-tier accuracy across 20 campus interviews.}
+\label{tab:natural_asr}
+\end{table}
+
+\subsection{Main Results: Audio Grounding vs.\ ASR Anchoring}
+Table~\ref{tab:main_results} and Figure~\ref{fig:main_results} summarize the five-way comparison on \textbf{PsychAudit-CM}.
+
+\paragraph{Audio Grounding Gain (B vs.\ A on $T_{\text{corrupt}}$).}
+When the ASR transcript shares the draft's error ($T_{\text{corrupt}}$), text-only auditing (\textbf{A}) drops by \textbf{15.26\%} in FCR (71.19\% $\rightarrow$ 55.93\%). Audio-only auditing (\textbf{B}) is invariant to transcript corruption (64.41\% FCR on both states), outperforming \textbf{A} by \textbf{+8.48 pp} on $T_{\text{corrupt}}$ and improving CRRR from 57.58\% to 71.05\%.
+
+\paragraph{ASR Anchoring Bias in Joint Auditing (C).}
+Under faithful transcripts ($T_{\text{clean}}$), joint auditing (\textbf{C}) achieves the highest FCR (76.27\%) and CRRR (77.78\%). However, under $T_{\text{corrupt}}$, \textbf{C} suffers an \textbf{11.86 pp} drop in FCR (76.27\% $\rightarrow$ 64.41\%) and an \textbf{11.99 pp} drop in CRRR (77.78\% $\rightarrow$ 65.79\%), confirming that naive multimodal fusion anchors on corrupted ASR text rather than overriding it with acoustic evidence.
+
+\paragraph{Over-Editing Mitigation and the AA-VCR Trade-off.}
+Single-pass auditors (\textbf{A}, \textbf{B}, \textbf{C}) exhibit severe false-positive over-editing on clean controls (\textbf{FPR = 83.33\%--91.67\%}), indiscriminately rewriting faithful clinical notes. Decoupling blind audio verification (\textbf{AA-VCR}) cuts FPR to 50.00\% with zero ASR anchoring ($\Delta_{\text{AAB}} = 0.00$), though free-form blind summarization creates an information bottleneck (FCR = 32.20\%). Replacing blind summarization with neutral question-guided audio QA (\textbf{AA-VCR-Q}) achieves the highest precision (\textbf{96.88\%}), slashes over-editing to \textbf{16.67\%} (\textbf{-75.0 pp} vs.\ A/C), raises CRRR to \textbf{66.67\%}, and preserves \textbf{0.00\%} ASR anchoring bias.
+
+\paragraph{Coupled Recommendation Revision.}
+Even when factual errors are corrected, single-pass auditors leave \textbf{27.71\%--38.67\%} of dependent Section~8 recommendations stale (SPRR), demonstrating that factual auditing alone does not guarantee clinical safety without explicit premise-link propagation.
+
+\begin{table*}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{Method} & \textbf{P (\%)} & \textbf{R (\%)} & \textbf{F1 (\%)} & \textbf{FPR ($\downarrow$)} & \textbf{FCR (\%)} & \textbf{CRRR (\%)} & \textbf{SPRR ($\downarrow$)} & \textbf{FCR ($T_{\text{clean}}$)} & \textbf{FCR ($T_{\text{corrupt}}$)} & \textbf{$\Delta_{\text{AAB}}$ ($\downarrow$)} \\
+\midrule
+A (Draft+ASR) & 91.06 & \textbf{94.92} & \textbf{92.95} & 91.67 & 63.56 & 61.33 & 38.67 & 71.19 & 55.93 & 15.26 \\
+B (Draft+Audio) & 90.74 & 83.05 & 86.73 & 83.33 & 64.41 & 71.05 & 28.95 & 64.41 & \textbf{64.41} & \textbf{0.00} \\
+C (Draft+Audio+ASR) & 90.76 & 91.53 & 91.14 & 91.67 & \textbf{70.34} & \textbf{72.29} & \textbf{27.71} & \textbf{76.27} & \textbf{64.41} & 11.86 \\
+\midrule
+AA-VCR (Blind Sum.) & 90.00 & 45.76 & 60.67 & 50.00 & 32.20 & 52.63 & 47.37 & 32.20 & 32.20 & \textbf{0.00} \\
+\textbf{AA-VCR-Q (Ours)} & \textbf{96.88} & 52.54 & 68.13 & \textbf{16.67} & 30.51 & 66.67 & 33.33 & 30.51 & 30.51 & \textbf{0.00} \\
+\bottomrule
+\end{tabular}}
+\caption{Main cross-modal audit results on \textbf{PsychAudit-CM} ($n=130$, unified \texttt{Qwen2.5-Omni-7B} backbone). $\Delta_{\text{AAB}} = \text{FCR}(T_{\text{clean}}) - \text{FCR}(T_{\text{corrupt}})$ measures ASR anchoring bias.}
+\label{tab:main_results}
+\end{table*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_main_results.pdf}
+    \caption{(a) Error detection recall under $T_{\text{clean}}$ vs.\ $T_{\text{corrupt}}$ illustrating ASR anchoring bias in C vs.\ invariance in B and AA-VCR-Q. (b) Overall Detection F1, Fact Correction Rate (FCR), and Coupled Recommendation Revision Rate (CRRR).}
+    \label{fig:main_results}
+\end{figure*}
+
+\subsection{Per-Category Error Breakdown}
+Figure~\ref{fig:error_types} breaks down Fact Correction Rate across the five clinical error categories. On \emph{OmissionFab}, \textbf{C} reaches 87.5\% FCR, whereas on \emph{SupportTarget} and \emph{CrisisRisk} all methods face higher difficulty (50.0\%--63.6\% FCR for B/C). Notably, \textbf{AA-VCR-Q} achieves 83.33\% detection recall and 90.91\% F1 on \emph{Temporal} errors with 100\% precision across all error categories, though its recall on \emph{SupportTarget} (33.33\%) highlights the need for multi-turn acoustic context expansion in future work.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig3_error_types.pdf}
+    \caption{Fact Correction Rate (FCR) breakdown across the five clinical error categories on \textbf{PsychAudit-CM}.}
+    \label{fig:error_types}
+\end{figure}

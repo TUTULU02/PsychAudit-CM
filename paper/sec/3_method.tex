@@ -1,0 +1,34 @@
+\section{Benchmark and Method}
+\label{sec:method}
+
+\subsection{Corpus and Natural ASR Divergence}
+Our study builds on 20 real-world campus psychological interviews ($S_{01}$--$S_{20}$, 161.6 minutes total, 2,581 speaker-diarized turns), balanced across four clinical risk tiers: \emph{Healthy} ($n=5$), \emph{Mild Alert} ($n=5$), \emph{Key Alert} ($n=5$), and \emph{Critical Alert} ($n=5$). Audio is extracted at 16\,kHz mono and segmented via \texttt{fsmn-vad} and \texttt{cam++} speaker clustering~\cite{gao2022funasr} with energy-based and question-anchored teacher/student role assignment, then transcribed using \texttt{Qwen3-ASR-0.6B} and \texttt{Qwen3-ASR-1.7B}~\cite{qwen3asr2025}.
+
+We freeze natural report drafts using \texttt{Qwen2.5-7B-Instruct}~\cite{qwen25} under a structured 9-section clinical template (\texttt{draft\_prompt\_v1.0}, greedy decoding) that enforces explicit distinction between ``explicitly denied'' and ``not mentioned,'' and requires every recommendation in Section~8 to bind to a factual premise (\emph{Basis Premise}).
+
+\subsection{The PsychAudit-CM Benchmark}
+To enable controlled cross-modal evaluation without student-level data leakage, we construct \textbf{PsychAudit-CM} from the 20 interviews across five clinically grounded error categories:
+\begin{enumerate}
+    \item \textbf{Negation} (polarity flips on help-seeking, sleep, or symptoms);
+    \item \textbf{Temporal} (time-scope or frequency distortions, \eg, past semester vs.\ past month);
+    \item \textbf{SupportTarget} (substituting who the student actually confides in);
+    \item \textbf{CrisisRisk} (distorting Section~6 suicidal ideation or symptom severity);
+    \item \textbf{OmissionFab} (unfounded causal attributions or fabricated events).
+\end{enumerate}
+Each perturbed item links a localized acoustic evidence window $[t_s, t_e] \le 45\text{s}$ from the real interview audio to an erroneous factual claim in Sections~1--6 and a dependent recommendation in Section~8. We evaluate every error item under two transcript states: $T_{\text{clean}}$ (faithful ASR transcript, draft-only error) and $T_{\text{corrupt}}$ (corrupted ASR transcript matching the draft error, creating a cross-modal conflict against raw audio), alongside unperturbed \emph{Clean} controls to measure false-positive over-editing.
+
+\subsection{Audit Contexts and AA-VCR}
+We evaluate all settings on a single unified Audio-LLM backbone (\texttt{Qwen2.5-Omni-7B}~\cite{xu2025qwen25omni}, thinker-only greedy decoding) to isolate modality and algorithmic effects:
+\begin{itemize}
+    \item \textbf{Context A (Draft + ASR):} Text-only auditing over the draft and ASR transcript.
+    \item \textbf{Context B (Draft + Audio):} Audio-only auditing over the draft and raw interview audio slice.
+    \item \textbf{Context C (Draft + Audio + ASR):} Joint multimodal auditing providing both raw audio and the ASR transcript.
+\end{itemize}
+
+\paragraph{AA-VCR (Audio-Anchored Two-Stage Verification and Coupled Revision).}
+Naive joint auditing (Context C) exposes the model to both the erroneous draft and the corrupted ASR transcript simultaneously, inducing \emph{ASR Anchoring Bias} and \emph{Draft Confirmation Bias}. AA-VCR decouples the process into two stages:
+\begin{enumerate}
+    \item \textbf{Stage 1 (Blind Audio-First Fact Extraction):} Using diarized ASR timestamps strictly as acoustic pointers, the Audio-LLM listens to the raw audio slice $[t_s, t_e]$ \emph{without seeing either the ASR text or the draft}, extracting an audio-verified fact sheet focused on negations, temporal scopes, support targets, and crisis statements.
+    \item \textbf{Stage 2 (Cross-Modal Audit \& Premise-Linked Propagation):} The model compares the audio-verified fact sheet against Sections~0--6 of the draft; whenever a factual contradiction is detected, it traverses Section~8's explicit \emph{Basis Premise} links to synchronously revise or retract any dependent recommendation.
+\end{enumerate}
+EOF"

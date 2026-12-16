@@ -1,0 +1,415 @@
+{
+  "num_interviews": 20,
+  "avg_char_diff_06b_vs_17b": 0.0425,
+  "total_kw_divergences": {
+    "Negation": 28,
+    "Temporal": 9,
+    "SupportTarget": 8,
+    "CrisisRisk": 2
+  },
+  "draft_risk_tier_exact_acc": 0.35,
+  "tier_confusion": [
+    [
+      "Healthy",
+      "Mild_Alert"
+    ],
+    [
+      "Critical_Alert",
+      "Mild_Alert"
+    ],
+    [
+      "Mild_Alert",
+      "Mild_Alert"
+    ],
+    [
+      "Key_Alert",
+      "Mild_Alert"
+    ],
+    [
+      "Key_Alert",
+      "Mild_Alert"
+    ],
+    [
+      "Key_Alert",
+      "Mild_Alert"
+    ],
+    [
+      "Critical_Alert",
+      "Key_Alert"
+    ],
+    [
+      "Healthy",
+      "Mild_Alert"
+    ],
+    [
+      "Healthy",
+      "Mild_Alert"
+    ],
+    [
+      "Mild_Alert",
+      "Mild_Alert"
+    ],
+    [
+      "Mild_Alert",
+      "Mild_Alert"
+    ],
+    [
+      "Mild_Alert",
+      "Mild_Alert"
+    ],
+    [
+      "Mild_Alert",
+      "Mild_Alert"
+    ],
+    [
+      "Key_Alert",
+      "Mild_Alert"
+    ],
+    [
+      "Key_Alert",
+      "Mild_Alert"
+    ],
+    [
+      "Healthy",
+      "Mild_Alert"
+    ],
+    [
+      "Critical_Alert",
+      "Critical_Alert"
+    ],
+    [
+      "Critical_Alert",
+      "Key_Alert"
+    ],
+    [
+      "Critical_Alert",
+      "Key_Alert"
+    ],
+    [
+      "Healthy",
+      "Healthy"
+    ]
+  ],
+  "per_student": [
+    {
+      "sid": "S01",
+      "tier_en": "Healthy",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 93,
+      "segs_17b": 90,
+      "chars_06b": 957,
+      "chars_17b": 945,
+      "char_diff_rate": 0.0515,
+      "kw_diffs": {
+        "Negation": 0,
+        "Temporal": 1,
+        "SupportTarget": 1,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S02",
+      "tier_en": "Critical_Alert",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 154,
+      "segs_17b": 148,
+      "chars_06b": 1797,
+      "chars_17b": 1801,
+      "char_diff_rate": 0.0372,
+      "kw_diffs": {
+        "Negation": 3,
+        "Temporal": 0,
+        "SupportTarget": 1,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S03",
+      "tier_en": "Mild_Alert",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 98,
+      "segs_17b": 94,
+      "chars_06b": 1024,
+      "chars_17b": 1030,
+      "char_diff_rate": 0.0331,
+      "kw_diffs": {
+        "Negation": 1,
+        "Temporal": 1,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S04",
+      "tier_en": "Key_Alert",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 266,
+      "segs_17b": 249,
+      "chars_06b": 3213,
+      "chars_17b": 3225,
+      "char_diff_rate": 0.0494,
+      "kw_diffs": {
+        "Negation": 4,
+        "Temporal": 0,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S05",
+      "tier_en": "Key_Alert",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 178,
+      "segs_17b": 167,
+      "chars_06b": 2844,
+      "chars_17b": 2852,
+      "char_diff_rate": 0.0302,
+      "kw_diffs": {
+        "Negation": 1,
+        "Temporal": 1,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S06",
+      "tier_en": "Key_Alert",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 124,
+      "segs_17b": 118,
+      "chars_06b": 1747,
+      "chars_17b": 1753,
+      "char_diff_rate": 0.0274,
+      "kw_diffs": {
+        "Negation": 0,
+        "Temporal": 0,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S07",
+      "tier_en": "Critical_Alert",
+      "pred_tier_en": "Key_Alert",
+      "segs_06b": 170,
+      "segs_17b": 168,
+      "chars_06b": 1557,
+      "chars_17b": 1539,
+      "char_diff_rate": 0.0879,
+      "kw_diffs": {
+        "Negation": 2,
+        "Temporal": 0,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S08",
+      "tier_en": "Healthy",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 83,
+      "segs_17b": 82,
+      "chars_06b": 856,
+      "chars_17b": 856,
+      "char_diff_rate": 0.0456,
+      "kw_diffs": {
+        "Negation": 0,
+        "Temporal": 0,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S09",
+      "tier_en": "Healthy",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 90,
+      "segs_17b": 90,
+      "chars_06b": 1012,
+      "chars_17b": 1004,
+      "char_diff_rate": 0.0446,
+      "kw_diffs": {
+        "Negation": 1,
+        "Temporal": 0,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S10",
+      "tier_en": "Mild_Alert",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 94,
+      "segs_17b": 83,
+      "chars_06b": 1113,
+      "chars_17b": 1113,
+      "char_diff_rate": 0.0494,
+      "kw_diffs": {
+        "Negation": 3,
+        "Temporal": 1,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S11",
+      "tier_en": "Mild_Alert",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 96,
+      "segs_17b": 94,
+      "chars_06b": 826,
+      "chars_17b": 832,
+      "char_diff_rate": 0.0748,
+      "kw_diffs": {
+        "Negation": 3,
+        "Temporal": 1,
+        "SupportTarget": 2,
+        "CrisisRisk": 1
+      }
+    },
+    {
+      "sid": "S12",
+      "tier_en": "Mild_Alert",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 80,
+      "segs_17b": 76,
+      "chars_06b": 1242,
+      "chars_17b": 1240,
+      "char_diff_rate": 0.0153,
+      "kw_diffs": {
+        "Negation": 1,
+        "Temporal": 0,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S13",
+      "tier_en": "Mild_Alert",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 85,
+      "segs_17b": 85,
+      "chars_06b": 1239,
+      "chars_17b": 1242,
+      "char_diff_rate": 0.0536,
+      "kw_diffs": {
+        "Negation": 0,
+        "Temporal": 0,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S14",
+      "tier_en": "Key_Alert",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 143,
+      "segs_17b": 138,
+      "chars_06b": 1802,
+      "chars_17b": 1790,
+      "char_diff_rate": 0.0334,
+      "kw_diffs": {
+        "Negation": 4,
+        "Temporal": 0,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S15",
+      "tier_en": "Key_Alert",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 142,
+      "segs_17b": 129,
+      "chars_06b": 1417,
+      "chars_17b": 1419,
+      "char_diff_rate": 0.0388,
+      "kw_diffs": {
+        "Negation": 1,
+        "Temporal": 0,
+        "SupportTarget": 1,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S16",
+      "tier_en": "Healthy",
+      "pred_tier_en": "Mild_Alert",
+      "segs_06b": 58,
+      "segs_17b": 58,
+      "chars_06b": 536,
+      "chars_17b": 542,
+      "char_diff_rate": 0.0408,
+      "kw_diffs": {
+        "Negation": 1,
+        "Temporal": 1,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S17",
+      "tier_en": "Critical_Alert",
+      "pred_tier_en": "Critical_Alert",
+      "segs_06b": 134,
+      "segs_17b": 126,
+      "chars_06b": 1448,
+      "chars_17b": 1450,
+      "char_diff_rate": 0.0242,
+      "kw_diffs": {
+        "Negation": 0,
+        "Temporal": 0,
+        "SupportTarget": 1,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S18",
+      "tier_en": "Critical_Alert",
+      "pred_tier_en": "Key_Alert",
+      "segs_06b": 166,
+      "segs_17b": 141,
+      "chars_06b": 2711,
+      "chars_17b": 2701,
+      "char_diff_rate": 0.0259,
+      "kw_diffs": {
+        "Negation": 1,
+        "Temporal": 0,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    },
+    {
+      "sid": "S19",
+      "tier_en": "Critical_Alert",
+      "pred_tier_en": "Key_Alert",
+      "segs_06b": 167,
+      "segs_17b": 163,
+      "chars_06b": 2037,
+      "chars_17b": 2038,
+      "char_diff_rate": 0.0621,
+      "kw_diffs": {
+        "Negation": 2,
+        "Temporal": 3,
+        "SupportTarget": 2,
+        "CrisisRisk": 1
+      }
+    },
+    {
+      "sid": "S20",
+      "tier_en": "Healthy",
+      "pred_tier_en": "Healthy",
+      "segs_06b": 160,
+      "segs_17b": 153,
+      "chars_06b": 1745,
+      "chars_17b": 1753,
+      "char_diff_rate": 0.0246,
+      "kw_diffs": {
+        "Negation": 0,
+        "Temporal": 0,
+        "SupportTarget": 0,
+        "CrisisRisk": 0
+      }
+    }
+  ]
+}
