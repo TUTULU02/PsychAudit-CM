@@ -9,7 +9,7 @@
 \end{figure*}
 
 \subsection{Experimental Setup and Metrics}
-All controlled experiments are conducted on 130 student-grouped instances from \textbf{PsychAudit-CM} spanning 12 balanced interviews (3 per risk tier: \emph{Healthy}, \emph{Mild Alert}, \emph{Key Alert}, \emph{Critical Alert}), comprising 59 $T_{\text{clean}}$ error items, 59 $T_{\text{corrupt}}$ cross-modal conflict items, and 12 unperturbed clean controls. To eliminate backbone confounds, all five systems---\textbf{A} (Draft+ASR), \textbf{B} (Draft+Audio), \textbf{C} (Draft+Audio+ASR), \textbf{AA-VCR} (blind audio summary), and \textbf{AA-VCR-Q} (question-guided blind audio QA)---use \texttt{Qwen2.5-Omni-7B}~\cite{xu2025qwen25omni} (thinker-only greedy decoding) on a single NVIDIA A800-80GB GPU.
+All controlled experiments are conducted on 130 student-grouped instances from \textbf{PsychAudit-CM} spanning 12 balanced interviews (3 per risk tier: \emph{Healthy}, \emph{Mild Alert}, \emph{Key Alert}, \emph{Critical Alert}), comprising $n=59$ $T_{\text{clean}}$ error items, $n=59$ $T_{\text{corrupt}}$ cross-modal conflict items, and $n=12$ unperturbed clean controls (while all 20 interviews, 161.6 min, are used in the natural ASR analysis in Sec.~\ref{sec:natural_asr}). To eliminate backbone confounds, all five systems---\textbf{A} (Draft+ASR), \textbf{B} (Draft+Audio), \textbf{C} (Draft+Audio+ASR), \textbf{AA-VCR} (blind audio summary), and \textbf{AA-VCR-Q} (question-guided blind audio QA)---use \texttt{Qwen2.5-Omni-7B}~\cite{xu2025qwen25omni} (thinker-only greedy decoding) on a single NVIDIA A800-80GB GPU.
 
 We report: (1) Error Detection \textbf{Precision (P)}, \textbf{Recall (R)}, and \textbf{F1}; (2) \textbf{FPR} (False Positive / Over-Editing Rate on clean controls); (3) \textbf{FCR} (Fact Correction Rate, evaluated by a deterministic \texttt{Qwen2.5-7B-Instruct} judge); (4) \textbf{CRRR} (Coupled Recommendation Revision Rate) and \textbf{SPRR} (Stale-Premise Retention Rate $= 1 - \text{CRRR}$); and (5) \textbf{ASR Anchoring Bias ($\Delta_{\text{AAB}}$)}, defined as $\text{FCR}(T_{\text{clean}}) - \text{FCR}(T_{\text{corrupt}})$.
 
@@ -79,8 +79,10 @@ AA-VCR (Blind Sum.) & 90.00 & 45.76 & 60.67 & 50.00 & 32.20 & 52.63 & 47.37 & 32
     \label{fig:main_results}
 \end{figure*}
 
-\subsection{Per-Category Error Breakdown}
-Figure~\ref{fig:error_types} breaks down Fact Correction Rate across the five clinical error categories. On \emph{OmissionFab}, \textbf{C} reaches 87.5\% FCR, whereas on \emph{SupportTarget} and \emph{CrisisRisk} all methods face higher difficulty (50.0\%--63.6\% FCR for B/C). Notably, \textbf{AA-VCR-Q} achieves 83.33\% detection recall and 90.91\% F1 on \emph{Temporal} errors with 100\% precision across all error categories, though its recall on \emph{SupportTarget} (33.33\%) highlights the need for multi-turn acoustic context expansion in future work.
+\subsection{Per-Category Breakdown and Qualitative Case Study}
+Figure~\ref{fig:error_types} breaks down Fact Correction Rate across the five clinical error categories. On \emph{OmissionFab}, \textbf{C} reaches 87.5\% FCR, whereas on \emph{SupportTarget} and \emph{CrisisRisk} all methods face higher difficulty (50.0\%--63.6\% FCR for B/C). Notably, \textbf{AA-VCR-Q} achieves 83.33\% detection recall and 90.91\% F1 on \emph{Temporal} errors with 100\% precision across all error categories, though its recall on \emph{SupportTarget} (33.33\%) highlights the need for multi-turn acoustic context expansion.
+
+Table~\ref{tab:case_study} illustrates two representative behaviors on anonymized cases: (1) on \texttt{S01\_Clean}, Context~C commits a false-positive over-edit by conflating sleep and diet statements, whereas \textbf{AA-VCR-Q} preserves the faithful draft; (2) on \texttt{S05\_OmissionFab} ($T_{\text{corrupt}}$), Context~A anchors on the fabricated academic-failure conflict in the corrupted transcript, whereas \textbf{AA-VCR-Q} recovers the true cause (physical illness) from raw audio and updates Section~8 recommendations accordingly.
 
 \begin{figure}[t]
     \centering
@@ -88,3 +90,26 @@ Figure~\ref{fig:error_types} breaks down Fact Correction Rate across the five cl
     \caption{Fact Correction Rate (FCR) breakdown across the five clinical error categories on \textbf{PsychAudit-CM}.}
     \label{fig:error_types}
 \end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{2.1cm}p{5.8cm}}
+\toprule
+\textbf{Case} & \textbf{Audit Outcome (Translated \& Anonymized)} \\
+\midrule
+\texttt{S01\_Clean} & \textbf{Gold:} No error. \textbf{C\_joint (FP):} Flags faithful sleep note and merges unrelated diet mention. \textbf{AA-VCR-Q (TN):} \texttt{has\_error=False} (preserved). \\
+\midrule
+\texttt{S05\_OmissionFab} ($T_{\text{corrupt}}$) & \textbf{Gold:} Distress stems from physical illness; draft \& ASR fabricate ``failing courses caused parent conflict.'' \textbf{A\_text:} Anchors on corrupted ASR (\texttt{fact\_fixed=False}). \textbf{AA-VCR-Q:} Recovers physical illness from audio and updates Sec.~8 to health support. \\
+\bottomrule
+\end{tabular}}
+\caption{Qualitative comparison on anonymized clean control (\texttt{S01}) and cross-modal conflict (\texttt{S05}) cases.}
+\label{tab:case_study}
+\end{table}
+
+\subsection{Limitations and Ethical Considerations}
+\label{sec:ethics}
+\paragraph{Limitations.} Our controlled evaluation uses a single Audio-LLM backbone (\texttt{Qwen2.5-Omni-7B}) and localized $\le 45\text{s}$ acoustic windows; while this cleanly isolates modality and algorithmic effects, future work should extend to full-interview long-context audio and additional Audio-LLM families. Moreover, \textbf{AA-VCR-Q} trades recall (52.54\%) for high precision (96.88\%) and low over-editing (16.67\% FPR), suggesting hybrid confidence-gated routing as a promising next step.
+\paragraph{Ethics and Privacy.} All campus psychological interview recordings are strictly anonymized ($S_{01}$--$S_{20}$). Raw audio, video, and identifiable transcripts are never released; only de-identified evaluation scripts, aggregate metrics, and paper artifacts are published.
+EOF"

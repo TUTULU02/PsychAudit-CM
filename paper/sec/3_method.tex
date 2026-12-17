@@ -25,10 +25,9 @@ We evaluate all settings on a single unified Audio-LLM backbone (\texttt{Qwen2.5
     \item \textbf{Context C (Draft + Audio + ASR):} Joint multimodal auditing providing both raw audio and the ASR transcript.
 \end{itemize}
 
-\paragraph{AA-VCR (Audio-Anchored Two-Stage Verification and Coupled Revision).}
-Naive joint auditing (Context C) exposes the model to both the erroneous draft and the corrupted ASR transcript simultaneously, inducing \emph{ASR Anchoring Bias} and \emph{Draft Confirmation Bias}. AA-VCR decouples the process into two stages:
-\begin{enumerate}
-    \item \textbf{Stage 1 (Blind Audio-First Fact Extraction):} Using diarized ASR timestamps strictly as acoustic pointers, the Audio-LLM listens to the raw audio slice $[t_s, t_e]$ \emph{without seeing either the ASR text or the draft}, extracting an audio-verified fact sheet focused on negations, temporal scopes, support targets, and crisis statements.
-    \item \textbf{Stage 2 (Cross-Modal Audit \& Premise-Linked Propagation):} The model compares the audio-verified fact sheet against Sections~0--6 of the draft; whenever a factual contradiction is detected, it traverses Section~8's explicit \emph{Basis Premise} links to synchronously revise or retract any dependent recommendation.
-\end{enumerate}
+\paragraph{AA-VCR (Blind Audio-First Verification).}
+Naive joint auditing (Context C) exposes the model to both the erroneous draft and the corrupted ASR transcript simultaneously, inducing \emph{ASR Anchoring Bias} and \emph{Draft Confirmation Bias}. \textbf{AA-VCR} decouples verification into two stages: (1) \emph{Stage 1 (Blind Audio Summary)}, where the Audio-LLM listens to $[t_s, t_e]$ without seeing either the ASR text or the draft to extract an audio-verified fact sheet; and (2) \emph{Stage 2 (Cross-Modal Audit \& Premise-Linked Propagation)}, which compares the fact sheet against Sections~0--6 and traverses Section~8's \emph{Basis Premise} links to synchronously revise or retract dependent recommendations.
+
+\paragraph{AA-VCR-Q (Question-Guided Blind Audio QA).}
+Free-form blind summarization in Stage~1 can omit specific clinical details needed to verify subtle draft claims (an information bottleneck). To resolve this without re-introducing confirmation bias, \textbf{AA-VCR-Q} replaces free-form summarization with three decoupled steps: (1) \emph{Neutral Question Extraction} from the draft (generating 3--5 polarity-neutral verification questions without revealing the draft's claims), (2) \emph{Blind Audio QA} on raw audio $[t_s, t_e]$ (still completely blind to ASR text and draft assertions), and (3) \emph{Premise-Linked Audit} comparing the audio-verified answers against the draft and propagating revisions to Section~8.
 EOF"
